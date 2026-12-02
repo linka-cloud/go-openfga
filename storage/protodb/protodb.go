@@ -24,6 +24,7 @@ import (
 
 	openfgav1 "github.com/openfga/api/proto/openfga/v1"
 	"github.com/openfga/openfga/pkg/storage"
+	"github.com/openfga/openfga/pkg/storage/adapter"
 	"github.com/openfga/openfga/pkg/tuple"
 	"go.linka.cloud/protodb"
 	"go.linka.cloud/protodb/typed"
@@ -180,6 +181,10 @@ func (p *pdb) ReadChanges(ctx context.Context, store string, filter storage.Read
 	return withTx3(ctx, p, func(ctx context.Context, tx *tx) ([]*openfgav1.TupleChange, string, error) {
 		return tx.ReadChanges(ctx, store, filter, opts)
 	}, protodb.WithReadOnly())
+}
+
+func (p *pdb) Querier(_ openfgav1.ConsistencyPreference) adapter.Querier {
+	return nil
 }
 
 func (p *pdb) Close() {
@@ -632,6 +637,10 @@ func (t *tx) ReadChanges(ctx context.Context, store string, filter storage.ReadC
 		return nil, "", storage.ErrNotFound
 	}
 	return out, cont, nil
+}
+
+func (t *tx) Querier(_ openfgav1.ConsistencyPreference) adapter.Querier {
+	return nil
 }
 
 func (t *tx) Commit(ctx context.Context) error {
